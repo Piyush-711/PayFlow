@@ -123,7 +123,7 @@ public class DataSeeder implements CommandLineRunner {
         p.setCreatedAt(createdAt);
         p.setUpdatedAt(createdAt);
 
-        paymentRepository.save(p);
+        p = paymentRepository.save(p);
         transitionRepository.save(new PaymentStateTransition(
                 UUID.randomUUID(), id, null, PaymentStatus.CREATED,
                 "system@payflow.dev", "Payment intent created", createdAt));
@@ -132,7 +132,7 @@ public class DataSeeder implements CommandLineRunner {
         if (finalStatus == PaymentStatus.AUTHORIZED || finalStatus == PaymentStatus.CAPTURED || finalStatus == PaymentStatus.REFUNDED) {
             Instant authAt = createdAt.plus(2, ChronoUnit.MINUTES);
             p.transitionTo(PaymentStatus.AUTHORIZED, authAt);
-            paymentRepository.save(p);
+            p = paymentRepository.save(p);
             transitionRepository.save(new PaymentStateTransition(
                     UUID.randomUUID(), id, PaymentStatus.CREATED, PaymentStatus.AUTHORIZED,
                     "system@payflow.dev", "Card authorization approved", authAt));
@@ -142,7 +142,7 @@ public class DataSeeder implements CommandLineRunner {
         if (finalStatus == PaymentStatus.CAPTURED || finalStatus == PaymentStatus.REFUNDED) {
             Instant capAt = createdAt.plus(5, ChronoUnit.MINUTES);
             p.transitionTo(PaymentStatus.CAPTURED, capAt);
-            paymentRepository.save(p);
+            p = paymentRepository.save(p);
             transitionRepository.save(new PaymentStateTransition(
                     UUID.randomUUID(), id, PaymentStatus.AUTHORIZED, PaymentStatus.CAPTURED,
                     "system@payflow.dev", "Funds captured", capAt));
@@ -155,7 +155,7 @@ public class DataSeeder implements CommandLineRunner {
         if (finalStatus == PaymentStatus.REFUNDED) {
             Instant refAt = createdAt.plus(4, ChronoUnit.HOURS);
             p.transitionTo(PaymentStatus.REFUNDED, refAt);
-            paymentRepository.save(p);
+            p = paymentRepository.save(p);
             transitionRepository.save(new PaymentStateTransition(
                     UUID.randomUUID(), id, PaymentStatus.CAPTURED, PaymentStatus.REFUNDED,
                     "merchant@acme.io", "Customer requested refund", refAt));
